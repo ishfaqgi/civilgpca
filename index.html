@@ -1,0 +1,985 @@
+<style>
+/* Modern SaaS UI Theme - CivilQuant Animated Edition */
+:root {
+  --color-primary: #4f46e5;         
+  --color-primary-hover: #4338ca;
+  --color-success: #10b981;         
+  --color-success-hover: #059669;
+  --color-danger: #ef4444;          
+  --color-danger-hover: #dc2828;
+  
+  /* Light Mode Defaults */
+  --color-surface: rgba(255, 255, 255, 0.95);
+  --color-surface-alt: #f9fafb;
+  --color-text-main: #000000;       
+  --color-text-muted: #374151;      
+  --color-border: #d1d5db;
+  
+  --bg-color-main: #e5e7eb;
+  --bg-grid-line: rgba(0, 0, 0, 0.05);
+  --glow-color: rgba(79, 70, 229, 0.15);
+  
+  --canvas-glass: #e0e7ff;
+  --canvas-line: #1f2937;
+  
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Dark Mode Overrides */
+[data-theme="dark"] {
+  --color-surface: rgba(31, 41, 55, 0.95);
+  --color-surface-alt: #111827;
+  --color-text-main: #f9fafb;
+  --color-text-muted: #9ca3af;
+  --color-border: #374151;
+  
+  --bg-color-main: #0f172a;
+  --bg-grid-line: rgba(255, 255, 255, 0.03);
+  --glow-color: rgba(79, 70, 229, 0.25);
+  
+  --canvas-glass: #334155;
+  --canvas-line: #f8fafc;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family: var(--font-sans); 
+  font-weight: 500; 
+  background-color: var(--bg-color-main);
+  color: var(--color-text-main);
+  padding: 2rem;
+  line-height: 1.5;
+  min-height: 100vh;
+  transition: background-color 0.3s ease;
+  overflow-x: hidden;
+}
+
+/* INTERACTIVE BACKGROUND ELEMENTS */
+.interactive-grid {
+  position: fixed;
+  top: -50px; left: -50px; right: -50px; bottom: -50px;
+  z-index: -2;
+  pointer-events: none;
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, var(--bg-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid-line) 1px, transparent 1px);
+  transition: transform 0.1s ease-out;
+}
+
+.cursor-glow {
+  position: fixed;
+  top: 0; left: 0;
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, var(--glow-color) 0%, transparent 60%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: -1;
+  transition: width 0.3s, height 0.3s, background 0.3s;
+}
+
+.app{
+  max-width: 1200px; 
+  margin: 0 auto;
+  position: relative;
+  z-index: 10;
+}
+
+/* Header & Title */
+.header{
+  position: relative;
+  background: var(--color-surface);
+  backdrop-filter: blur(10px);
+  padding: 2rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 2rem;
+  border: 1px solid var(--color-border);
+  transition: all 0.3s ease;
+}
+.header h1{
+  font-size: 30px;
+  font-weight: 900; 
+  letter-spacing: -0.02em;
+  color: var(--color-text-main);
+}
+.header p{
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+}
+.badge{
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 10px;
+  background: #e0e7ff;
+  color: var(--color-primary);
+  border-radius: 999px;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  background: var(--color-surface-alt);
+  color: var(--color-text-main);
+  border: 2px solid var(--color-border);
+  font-size: 14px;
+  padding: 10px 16px;
+  width: auto;
+  box-shadow: none;
+}
+.theme-toggle:hover {
+  background: var(--color-border);
+  transform: translateY(-2px);
+}
+
+/* Layout for Row Body */
+.row-body {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+.row-inputs {
+  flex: 1;
+}
+.row-visualizer {
+  width: 280px;
+  background: var(--color-surface-alt);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+.row-visualizer .vis-label {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+canvas {
+  background: var(--color-surface);
+  border-radius: 4px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+}
+
+/* Forms & Inputs */
+.section-label{
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primary);
+  margin-bottom: 1rem;
+}
+.grid4{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom: 1.5rem;}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{
+  font-size: 14px; 
+  font-weight: 700; 
+  color: var(--color-text-main);
+}
+.field input{
+  height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--color-border); 
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  color: var(--color-text-main);
+  font-size: 16px;
+  font-weight: 700; 
+  width: 100%;
+  font-family: var(--font-sans);
+  transition: all 0.2s ease;
+}
+.field input::placeholder {
+  color: #9ca3af;
+  font-weight: 500;
+  font-size: 14px;
+}
+.field input:focus{
+  outline: none;
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+/* Animations */
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(30px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dropDownFade {
+  from { opacity: 0; transform: translateY(-15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleUpFade {
+  from { opacity: 0; transform: scale(0.95) translateY(15px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Member Cards */
+.row-card{
+  background: var(--color-surface);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border);
+  animation: slideInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: all 0.3s ease;
+}
+.row-card .row-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--color-border);
+}
+.row-header input {
+  color: var(--color-text-main) !important;
+}
+
+/* BIG BUTTONS */
+button {
+  font-family: var(--font-sans);
+  font-weight: 800; 
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+}
+
+.add-btn {
+  background: var(--color-primary);
+  color: white;
+  font-size: 18px; 
+  padding: 16px 32px; 
+  width: 100%; 
+  margin-top: 1rem;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2), 0 2px 4px -1px rgba(79, 70, 229, 0.1);
+}
+.add-btn:hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3), 0 4px 6px -2px rgba(79, 70, 229, 0.15);
+}
+
+.export-btn {
+  background: var(--color-success);
+  color: white;
+  font-size: 16px;
+  padding: 12px 24px;
+  box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+}
+.export-btn:hover {
+  background: var(--color-success-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 8px -1px rgba(16, 185, 129, 0.3);
+}
+
+.row-card .delete-btn{
+  background: #fee2e2;
+  color: var(--color-danger);
+  padding: 10px 16px;
+  font-size: 15px;
+}
+.row-card .delete-btn:hover{
+  background: var(--color-danger);
+  color: white;
+}
+
+.calc-row-btn {
+  background: var(--color-text-main);
+  color: var(--color-surface);
+  font-size: 16px;
+  padding: 14px 24px;
+  width: 100%;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+.calc-row-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+/* Calculations Block */
+.calc-row{
+  background: var(--color-surface-alt);
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  display: none; 
+  animation: dropDownFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.calc-row .clabel{
+  font-size: 13px;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--color-text-main);
+  margin-bottom: 12px;
+}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.metric{
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+.metric .mlabel{
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+.metric .mval{
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--color-primary);
+  margin-top: 4px;
+}
+.metric .munit{
+  font-size: 13px;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+/* Grand Totals Section */
+.summary-bar{
+  background: var(--color-surface);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin-top: 2.5rem;
+  box-shadow: var(--shadow-md);
+  border: 3px solid var(--color-primary);
+  transition: all 0.3s ease;
+}
+.summary-bar h3{
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--color-text-main);
+  margin-bottom: 1.5rem;
+}
+
+.sum-grid{
+  display: none; 
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 1.5rem;
+  animation: dropDownFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sum-metric{
+  padding: 1.5rem;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  text-align: center;
+  border: 2px solid var(--color-border);
+}
+.sum-metric .smlabel{
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+.sum-metric .smval{
+  font-size: 34px;
+  font-weight: 900;
+  color: var(--color-primary);
+  margin: 8px 0;
+}
+.sum-metric .smunit{
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+/* Cost Estimation Button & Result */
+.calc-total-btn {
+  background: var(--color-primary);
+  color: white;
+  font-size: 18px;
+  padding: 16px 32px;
+  width: 100%;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2), 0 2px 4px -1px rgba(79, 70, 229, 0.1);
+}
+.calc-total-btn:hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-2px);
+}
+
+.calc-cost-btn {
+  background: var(--color-text-main);
+  color: var(--color-surface);
+  font-size: 18px;
+  padding: 16px 32px;
+  width: 100%;
+  margin-top: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+.calc-cost-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+.cost-result {
+  display: none; 
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  margin-top: 2rem;
+  text-align: center;
+  box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+}
+.cost-result .clabel {
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.9;
+}
+.cost-result .cval {
+  font-size: 56px;
+  font-weight: 900;
+  margin-top: 8px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.project-name-row{display:flex;gap:16px;align-items:flex-end}
+.project-name-row .field{flex:1}
+
+/* Smooth Toast Animation */
+.toast{
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: var(--color-primary);
+  color: white;
+  border-radius: var(--radius-md);
+  padding: 1rem 2rem;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+  z-index: 99;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.toast.show {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.watermark{
+  font-size: 16px;
+  font-weight: 900; 
+  color: var(--color-text-muted); 
+  text-align: center;
+  margin-top: 3rem;
+  letter-spacing: 0.05em;
+}
+</style>
+
+<div class="interactive-grid" id="bgGrid"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<body data-theme="dark">
+
+<div class="app">
+  <div class="header">
+    <h1>CivilQuant Estimator <span class="badge">PRO</span></h1>
+    <p>Timber &amp; aluminum frame quantity estimator with live blueprints</p>
+    <button class="theme-toggle" onclick="toggleTheme()">☀️ Light Mode</button>
+    <div class="project-name-row" style="margin-top: 1.5rem;">
+      <div class="field">
+        <label>Project Name / Location Reference</label>
+        <input id="projectName" type="text" placeholder="e.g., Block A — Ground Floor" />
+      </div>
+      <button class="export-btn" onclick="exportCSV()">Download CSV</button>
+    </div>
+  </div>
+
+  <div id="rowsContainer"></div>
+
+  <button class="add-btn" onclick="addRow()">+ Add New Frame / Opening</button>
+
+  <div class="summary-bar" id="summaryBar">
+    <h3>Project Totals &amp; Bill of Quantities</h3>
+    <button class="calc-total-btn" onclick="calculateGrandTotals()">Calculate Grand Totals</button>
+    
+    <div class="sum-grid" id="grandTotalResults">
+      <div class="sum-metric">
+        <div class="smlabel">Total Volume</div>
+        <div class="smval" id="totQty">0.00</div>
+        <div class="smunit">Cubic Feet (cft)</div>
+      </div>
+      <div class="sum-metric">
+        <div class="smlabel">Total Area</div>
+        <div class="smval" id="totArea">0.00</div>
+        <div class="smunit">Square Feet (sft)</div>
+      </div>
+      <div class="sum-metric">
+        <div class="smlabel">Total Perimeter</div>
+        <div class="smval" id="totPeri">0.00</div>
+        <div class="smunit">Running Feet (ft)</div>
+      </div>
+    </div>
+
+    <hr style="margin: 2.5rem 0; border: none; border-top: 2px dashed var(--color-border);" />
+    <h3 style="margin-bottom: 1rem;">Financial Estimation</h3>
+    
+    <div style="max-width: 300px; margin-bottom: 1rem;">
+      <div class="field">
+        <label>Material Rate (₹ per cft)</label>
+        <input id="matRate" type="number" step="any" min="0" placeholder="e.g., 2500" oninput="hideCostResult()" />
+      </div>
+    </div>
+    
+    <button class="calc-cost-btn" onclick="generateTotalCost()">Generate Final Cost Estimate</button>
+
+    <div class="cost-result" id="costResult">
+      <div class="clabel">Total Estimated Project Cost</div>
+      <div class="cval" id="totalCostDisplay">₹ 0.00</div>
+    </div>
+  </div>
+
+  <div class="watermark">GOVT POLYTECHNIC COLLEGE ANANTNAG</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// --- INTERACTIVE BACKGROUND LOGIC ---
+const glow = document.getElementById('cursorGlow');
+const grid = document.getElementById('bgGrid');
+
+document.addEventListener('mousemove', (e) => {
+  glow.style.left = e.clientX + 'px';
+  glow.style.top = e.clientY + 'px';
+  
+  const xOffset = (e.clientX / window.innerWidth - 0.5) * 20;
+  const yOffset = (e.clientY / window.innerHeight - 0.5) * 20;
+  grid.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+});
+
+document.addEventListener('mouseleave', () => glow.style.opacity = '0');
+document.addEventListener('mouseenter', () => glow.style.opacity = '1');
+
+// --- THEME STATE: NOW TRUE BY DEFAULT ---
+let rows = [];
+let rowCounter = 0;
+let isDarkMode = true; // Started dark!
+
+function toggleTheme() {
+  isDarkMode = !isDarkMode;
+  if (isDarkMode) {
+    document.body.setAttribute('data-theme', 'dark');
+    document.querySelector('.theme-toggle').textContent = '☀️ Light Mode';
+  } else {
+    document.body.removeAttribute('data-theme');
+    document.querySelector('.theme-toggle').textContent = '🌙 Dark Mode';
+  }
+  rows.forEach(r => drawVisualizer(r.id, r));
+}
+
+function drawVisualizer(id, r) {
+  const canvas = document.getElementById('canvas_' + id);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const W = parseFloat(r.width) || 0;
+  const H = parseFloat(r.height) || 0;
+  
+  if (W <= 0 || H <= 0) {
+    ctx.fillStyle = isDarkMode ? '#9ca3af' : '#6b7280';
+    ctx.font = '600 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Enter Dimensions to Preview', canvas.width/2, canvas.height/2);
+    return;
+  }
+
+  const padding = 35; 
+  const availW = canvas.width - padding * 2;
+  const availH = canvas.height - padding * 2;
+  const scale = Math.min(availW / W, availH / H);
+  
+  const drawW = W * scale;
+  const drawH = H * scale;
+  const startX = (canvas.width - drawW) / 2;
+  const startY = (canvas.height - drawH) / 2;
+
+  const style = getComputedStyle(document.body);
+  const colorGlass = style.getPropertyValue('--canvas-glass').trim() || '#e0e7ff';
+  const colorLine = style.getPropertyValue('--canvas-line').trim() || '#1f2937';
+
+  ctx.fillStyle = colorGlass; 
+  ctx.fillRect(startX, startY, drawW, drawH);
+
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = colorLine; 
+  ctx.setLineDash([]); 
+  ctx.strokeRect(startX, startY, drawW, drawH);
+
+  const transNo = parseInt(r.transNo, 10) || 0;
+  if (transNo > 0) {
+    const spacing = drawH / (transNo + 1);
+    ctx.beginPath();
+    for (let i = 1; i <= transNo; i++) {
+      const lineY = startY + spacing * i;
+      ctx.moveTo(startX, lineY);
+      ctx.lineTo(startX + drawW, lineY);
+    }
+    ctx.stroke();
+  }
+
+  const mullNo = parseInt(r.mullNo, 10) || 0;
+  if (mullNo > 0) {
+    const spacing = drawW / (mullNo + 1);
+    ctx.beginPath();
+    for (let i = 1; i <= mullNo; i++) {
+      const lineX = startX + spacing * i;
+      ctx.moveTo(lineX, startY);
+      ctx.lineTo(lineX, startY + drawH);
+    }
+    ctx.stroke();
+  }
+
+  const spTrNo = parseInt(r.spTrNo, 10) || 0;
+  if (spTrNo > 0) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#4f46e5'; 
+    ctx.setLineDash([5, 5]); 
+    const spSpacing = drawH / (spTrNo + 1);
+    ctx.beginPath();
+    for (let i = 1; i <= spTrNo; i++) {
+      ctx.moveTo(startX, startY + (spSpacing * i) - 2); 
+      ctx.lineTo(startX + drawW, startY + (spSpacing * i) - 2);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]); 
+  }
+
+  const spMulNo = parseInt(r.spMulNo, 10) || 0;
+  if (spMulNo > 0) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#4f46e5'; 
+    ctx.setLineDash([5, 5]); 
+    const spSpacing = drawW / (spMulNo + 1);
+    ctx.beginPath();
+    for (let i = 1; i <= spMulNo; i++) {
+      ctx.moveTo(startX + (spSpacing * i) - 2, startY);
+      ctx.lineTo(startX + (spSpacing * i) - 2, startY + drawH);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]); 
+  }
+
+  const hornNo = parseInt(r.hornNo, 10) || 0;
+  const hornLen = parseFloat(r.hornLen) || 0;
+  if (hornNo > 0 && hornLen > 0) {
+    const maxDrawHorn = padding - 15; 
+    let hDraw = hornLen * scale;
+    if (hDraw > maxDrawHorn) hDraw = maxDrawHorn; 
+
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#b45309'; 
+    ctx.beginPath();
+    
+    ctx.moveTo(startX, startY); ctx.lineTo(startX, startY - hDraw);
+    ctx.moveTo(startX + drawW, startY); ctx.lineTo(startX + drawW, startY - hDraw);
+    
+    if (hornNo > 2) {
+      ctx.moveTo(startX, startY + drawH); ctx.lineTo(startX, startY + drawH + hDraw);
+      ctx.moveTo(startX + drawW, startY + drawH); ctx.lineTo(startX + drawW, startY + drawH + hDraw);
+    }
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#4f46e5';
+  ctx.font = '900 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(W + '"', canvas.width/2, startY - 10); 
+  
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(H + '"', startX + drawW + 10, canvas.height/2); 
+}
+
+function calc(r) {
+  const W = parseFloat(r.width) || 0, H = parseFloat(r.height) || 0;
+  const th = parseFloat(r.timberTh) || 0, w = parseFloat(r.timberW) || 0;
+  const spTrLen = parseFloat(r.spTrLen) || 0, spMulLen = parseFloat(r.spMulLen) || 0, hornLen = parseFloat(r.hornLen) || 0;
+  
+  const N = parseInt(r.noOpen, 10) || 1;
+  const transNo = parseInt(r.transNo, 10) || 0, mullNo = parseInt(r.mullNo, 10) || 0;
+  const spTrNo = parseInt(r.spTrNo, 10) || 0, spMulNo = parseInt(r.spMulNo, 10) || 0, hornNo = parseInt(r.hornNo, 10) || 0;
+
+  const timSecArea = (th * w) / 144;
+  const totalLen = (W + W + 2*H + transNo*W + mullNo*H + spTrNo*spTrLen + spMulNo*spMulLen + hornNo*hornLen) / 12;
+  const areaOneSet = (W * H) / 144;
+  const periOneSet = (2 * (W + H)) / 12;
+  const tQty = (totalLen * N) * timSecArea;
+  const tArea = areaOneSet * N;
+  const tPeri = periOneSet * N;
+
+  return {timSecArea, totalLen, areaOneSet, periOneSet, tQty, tArea, tPeri};
+}
+
+function fmt(n, d=3){ return isNaN(n) ? '0' : (+n).toFixed(d); }
+
+function updateGrandTotals() {
+  let tQ=0, tA=0, tP=0;
+  rows.forEach(r => {
+    if (r.showResults) {
+      const c = calc(r);
+      tQ += c.tQty; tA += c.tArea; tP += c.tPeri;
+    }
+  });
+  document.getElementById('totQty').textContent = fmt(tQ);
+  document.getElementById('totArea').textContent = fmt(tA);
+  document.getElementById('totPeri').textContent = fmt(tP);
+  return tQ; 
+}
+
+function calculateGrandTotals() {
+  updateGrandTotals();
+  document.getElementById('grandTotalResults').style.display = 'grid';
+  showToast('Grand totals successfully calculated!');
+}
+
+function hideGrandTotals() {
+  const el = document.getElementById('grandTotalResults');
+  if (el) el.style.display = 'none';
+  hideCostResult(); 
+}
+
+function hideCostResult() {
+  const el = document.getElementById('costResult');
+  if (el) el.style.display = 'none';
+}
+
+function generateTotalCost() {
+  const currentTotalVolume = updateGrandTotals();
+  const matRate = parseFloat(document.getElementById('matRate').value) || 0;
+
+  if (currentTotalVolume === 0) {
+    showToast("Calculate at least one frame's dimensions first.");
+    return;
+  }
+  if (matRate === 0) {
+    showToast("Please enter a Material rate to calculate cost.");
+    return;
+  }
+
+  const grandTotalCost = currentTotalVolume * matRate;
+  
+  document.getElementById('totalCostDisplay').textContent = "₹ " + grandTotalCost.toLocaleString(undefined, {
+    minimumFractionDigits: 2, 
+    maximumFractionDigits: 2
+  });
+
+  const costBox = document.getElementById('costResult');
+  costBox.style.display = 'block';
+  
+  costBox.style.animation = 'none';
+  costBox.offsetHeight; 
+  costBox.style.animation = 'scaleUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+
+  showToast('Final Project Cost Generated!');
+}
+
+function updateRowDisplay(id, c) {
+  const el = document.getElementById('metrics_'+id);
+  if (!el) return;
+  const r = rows.find(x => x.id === id);
+  
+  if (r && r.showResults) {
+    el.style.display = 'block';
+  } else {
+    el.style.display = 'none';
+  }
+
+  el.querySelector('.m-timSec').textContent = fmt(c.timSecArea,5);
+  el.querySelector('.m-totLen').textContent = fmt(c.totalLen);
+  el.querySelector('.m-area1').textContent = fmt(c.areaOneSet);
+  el.querySelector('.m-peri1').textContent = fmt(c.periOneSet);
+  el.querySelector('.m-tQty').textContent = fmt(c.tQty);
+  el.querySelector('.m-tArea').textContent = fmt(c.tArea);
+  el.querySelector('.m-tPeri').textContent = fmt(c.tPeri);
+}
+
+function onInput(id, field, val) {
+  const r = rows.find(x=>x.id===id);
+  if (!r) return;
+  r[field] = val;
+  r.showResults = false; 
+  
+  drawVisualizer(id, r);
+  updateRowDisplay(id, calc(r));
+  hideGrandTotals();
+}
+
+function calculateRow(id) {
+  const r = rows.find(x=>x.id===id);
+  if (!r) return;
+  if (!r.width || !r.height) {
+    showToast('Please enter at least Width and Height.');
+    return;
+  }
+  r.showResults = true;
+  updateRowDisplay(id, calc(r));
+}
+
+function addRow() {
+  rowCounter++;
+  const id = 'row_'+rowCounter;
+  
+  const r = {
+    id, desc: 'Window W'+rowCounter,
+    width: "", height: "", noOpen: "",
+    transNo: "", mullNo: "", spTrNo: "", spTrLen: "", spMulNo: "", spMulLen: "", hornNo: "", hornLen: "",
+    timberTh: "", timberW: "", showResults: false 
+  };
+  rows.push(r);
+
+  const container = document.getElementById('rowsContainer');
+  const div = document.createElement('div');
+  div.className = 'row-card'; div.id = id;
+  
+  div.innerHTML = `
+    <div class="row-header">
+      <input style="border:none;background:transparent;font-size:20px;font-weight:900;width:300px;font-family:var(--font-sans);padding:0;"
+        value="${r.desc}" oninput="onInput('${id}','desc',this.value)" />
+      <button class="delete-btn" onclick="removeRow('${id}')">✕ Delete Frame</button>
+    </div>
+
+    <div class="row-body">
+      <div class="row-inputs">
+        <div class="section-label" style="margin-top:0;">Opening Dimensions</div>
+        <div class="grid4">
+          <div class="field"><label>Width (in)</label><input type="number" step="any" min="0" oninput="onInput('${id}','width',this.value)"/></div>
+          <div class="field"><label>Height (in)</label><input type="number" step="any" min="0" oninput="onInput('${id}','height',this.value)"/></div>
+          <div class="field"><label>Unit Count</label><input type="number" step="1" min="1" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="onInput('${id}','noOpen',this.value)"/></div>
+        </div>
+
+        <div class="section-label">Grid Layout</div>
+        <div class="grid4">
+          <div class="field"><label>Transom Qty</label><input id="transNo_${id}" type="number" step="1" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="onInput('${id}','transNo',this.value)"/></div>
+          <div class="field"><label>Mullion Qty</label><input id="mullNo_${id}" type="number" step="1" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="onInput('${id}','mullNo',this.value)"/></div>
+          
+          <div class="field"><label>Sp. Transom Qty</label><input type="number" step="1" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="onInput('${id}','spTrNo',this.value)"/></div>
+          <div class="field"><label>Sp. Transom Len (in)</label><input type="number" step="any" min="0" oninput="onInput('${id}','spTrLen',this.value)"/></div>
+          <div class="field"><label>Sp. Mullion Qty</label><input type="number" step="1" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="onInput('${id}','spMulNo',this.value)"/></div>
+          <div class="field"><label>Sp. Mullion Len (in)</label><input type="number" step="any" min="0" oninput="onInput('${id}','spMulLen',this.value)"/></div>
+          <div class="field"><label>Frame Horn Qty</label><input type="number" step="1" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="onInput('${id}','hornNo',this.value)"/></div>
+          <div class="field"><label>Horn Ext. (in)</label><input type="number" step="any" min="0" oninput="onInput('${id}','hornLen',this.value)"/></div>
+        </div>
+
+        <div class="section-label">Cross Section Profile</div>
+        <div class="grid4">
+          <div class="field"><label>Thickness (in)</label><input type="number" step="any" min="0" oninput="onInput('${id}','timberTh',this.value)"/></div>
+          <div class="field"><label>Depth / Width (in)</label><input type="number" step="any" min="0" oninput="onInput('${id}','timberW',this.value)"/></div>
+        </div>
+
+        <button class="calc-row-btn" onclick="calculateRow('${id}')">Calculate Values</button>
+      </div>
+
+      <div class="row-visualizer">
+        <div class="vis-label">Live Blueprint</div>
+        <canvas id="canvas_${id}" width="240" height="280"></canvas>
+      </div>
+    </div>
+
+    <div class="calc-row" id="metrics_${id}">
+      <div class="clabel">Calculated Output Values</div>
+      <div class="metrics">
+        <div class="metric"><div class="mlabel">Sec Area</div><div class="mval m-timSec">—</div><div class="munit">sft</div></div>
+        <div class="metric"><div class="mlabel">Running Length</div><div class="mval m-totLen">—</div><div class="munit">ft</div></div>
+        <div class="metric"><div class="mlabel">Area / Unit</div><div class="mval m-area1">—</div><div class="munit">sft</div></div>
+        <div class="metric"><div class="mlabel">Peri. / Unit</div><div class="mval m-peri1">—</div><div class="munit">ft</div></div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="mlabel">Total Volume</div><div class="mval m-tQty">—</div><div class="munit">cft</div></div>
+        <div class="metric"><div class="mlabel">Total Area</div><div class="mval m-tArea">—</div><div class="munit">sft</div></div>
+        <div class="metric"><div class="mlabel">Cumulative Peri.</div><div class="mval m-tPeri">—</div><div class="munit">ft</div></div>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+  drawVisualizer(id, r); 
+}
+
+function removeRow(id) {
+  rows = rows.filter(r=>r.id!==id);
+  const el = document.getElementById(id);
+  if (el) el.remove();
+  hideGrandTotals();
+}
+
+function exportCSV() {
+  const proj = document.getElementById('projectName').value || 'Project_Schedule';
+  let csv = 'Project / Location Ref:,' + proj + '\n\n';
+  csv += 'Sn,Description,Width(in),Height(in),No.Open,Transom No,Mullion No,Sp.Tr No,Sp.Tr Len,Sp.Mul No,Sp.Mul Len,Horn No,Horn Len,Tim Th,Tim W,Tim Sec Area(sft),Total Len(ft),Area/Set(sft),Peri/Set(ft),T.Qty(cft),T.Area(sft),T.Peri(ft)\n';
+  
+  let validExportCounter = 1;
+  rows.forEach((r) => {
+    if(r.showResults) {
+      const c = calc(r);
+      csv += [validExportCounter++,r.desc,r.width,r.height,r.noOpen,r.transNo,r.mullNo,r.spTrNo,r.spTrLen,r.spMulNo,r.spMulLen,r.hornNo,r.hornLen,r.timberTh,r.timberW,
+        fmt(c.timSecArea,5),fmt(c.totalLen),fmt(c.areaOneSet),fmt(c.periOneSet),fmt(c.tQty),fmt(c.tArea),fmt(c.tPeri)].join(',') + '\n';
+    }
+  });
+  
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (proj.replace(/\s+/g,'_') || 'Schedule_Estimate') + '_CivilQuant.csv';
+  a.click();
+  showToast('Data Exported Successfully!');
+}
+
+let toastTimeout;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { t.classList.remove('show'); }, 3000);
+}
+
+addRow();
+</script>
+</body>
